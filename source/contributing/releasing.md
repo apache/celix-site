@@ -146,18 +146,27 @@ $ tar xzf celix-X.Y.Z.tar.gz
 $ conan create celix-X.Y.Z --build missing -o build_all=True 
 ```
 
-After creating the artifact, the file has to be signed. More information about signing can be found at 
+Also collect the CycloneDX 1.6 SBOM (`sbom/sbom-cyclonedx-1.6.json`) from the
+`celix-conan-safe-defaults` GitHub Actions artifact for the release commit (or generate it
+locally using the command in `documents/building/sbom.md`) and save it as `celix-X.Y.Z.cdx.json`.
+
+After creating the artifacts, sign both the source archive and the SBOM. More information about signing can be found at 
 [Release signing](https://infra.apache.org/release-signing.html).
 
 ```bash
-# Generate SHA512 checksum
+# Generate SHA512 checksums
 $ gpg --print-md SHA512 celix-X.Y.Z.tar.gz > celix-X.Y.Z.tar.gz.sha512
+$ gpg --print-md SHA512 celix-X.Y.Z.cdx.json > celix-X.Y.Z.cdx.json.sha512
 
-# Generate ASCII signature
+# Generate ASCII signatures
 $ gpg --armor --output celix-X.Y.Z.tar.gz.asc --detach-sig celix-X.Y.Z.tar.gz
+$ gpg --armor --output celix-X.Y.Z.cdx.json.asc --detach-sig celix-X.Y.Z.cdx.json
 ```
 
-Copy the archive of the source to the [Apache Celix release development area](https://dist.apache.org/repos/dist/dev/celix) (using SVN).
+Copy the source archive, the SBOM, and all corresponding `.sha512` and `.asc` files to the
+[Apache Celix release development area](https://dist.apache.org/repos/dist/dev/celix) (using SVN)
+so they are voted on and promoted together by the `svn move` step below. Optionally, attach the
+signed SBOM files to the corresponding GitHub release as well.
 
 See the [Apache Release Guide](https://www.apache.org/legal/release-policy.html#host-rc) for more information.
 
@@ -177,7 +186,7 @@ It includes the following changes:
 https://github.com/apache/celix/tree/COMMITID/CHANGES.md
 
 
-Source files:
+Source files and signed SBOM:
 https://dist.apache.org/repos/dist/dev/celix/celix-X.Y.Z/
 
 The commit ID to be voted upon:
