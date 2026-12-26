@@ -260,14 +260,22 @@ First verify that all changes are committed to the release branch and the branch
 </span></span><span style="display:flex;"><span><span style="color:#080;font-style:italic"># Test the created tarball using conan</span>
 </span></span><span style="display:flex;"><span>$ tar xzf celix-X.Y.Z.tar.gz
 </span></span><span style="display:flex;"><span>$ conan create celix-X.Y.Z --build missing -o <span style="color:#b8860b">build_all</span><span style="color:#666">=</span>True 
-</span></span></code></pre></div><p>After creating the artifact, the file has to be signed. More information about signing can be found at
+</span></span></code></pre></div><p>Also collect the CycloneDX 1.6 SBOM (<code>sbom/sbom-cyclonedx-1.6.json</code>) from the
+<code>celix-conan-safe-defaults</code> GitHub Actions artifact for the release commit (or generate it
+locally using the command in <code>documents/building/sbom.md</code>) and save it as <code>celix-X.Y.Z.cdx.json</code>.</p>
+<p>After creating the artifacts, sign both the source archive and the SBOM. More information about signing can be found at
 <a href="https://infra.apache.org/release-signing.html">Release signing</a>.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#f8f8f8;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#080;font-style:italic"># Generate SHA512 checksum</span>
+<div class="highlight"><pre tabindex="0" style="background-color:#f8f8f8;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#080;font-style:italic"># Generate SHA512 checksums</span>
 </span></span><span style="display:flex;"><span>$ gpg --print-md SHA512 celix-X.Y.Z.tar.gz &gt; celix-X.Y.Z.tar.gz.sha512
+</span></span><span style="display:flex;"><span>$ gpg --print-md SHA512 celix-X.Y.Z.cdx.json &gt; celix-X.Y.Z.cdx.json.sha512
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#080;font-style:italic"># Generate ASCII signature</span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-style:italic"># Generate ASCII signatures</span>
 </span></span><span style="display:flex;"><span>$ gpg --armor --output celix-X.Y.Z.tar.gz.asc --detach-sig celix-X.Y.Z.tar.gz
-</span></span></code></pre></div><p>Copy the archive of the source to the <a href="https://dist.apache.org/repos/dist/dev/celix">Apache Celix release development area</a> (using SVN).</p>
+</span></span><span style="display:flex;"><span>$ gpg --armor --output celix-X.Y.Z.cdx.json.asc --detach-sig celix-X.Y.Z.cdx.json
+</span></span></code></pre></div><p>Copy the source archive, the SBOM, and all corresponding <code>.sha512</code> and <code>.asc</code> files to the
+<a href="https://dist.apache.org/repos/dist/dev/celix">Apache Celix release development area</a> (using SVN)
+so they are voted on and promoted together by the <code>svn move</code> step below. Optionally, attach the
+signed SBOM files to the corresponding GitHub release as well.</p>
 <p>See the <a href="https://www.apache.org/legal/release-policy.html#host-rc">Apache Release Guide</a> for more information.</p>
 <h2 id="run-the-vote">Run the vote</h2>
 <p>Before a release is official a vote has to be held. More information on voting can be found on <a href="https://www.apache.org/foundation/voting.html">Apache Voting Process</a>.</p>
@@ -281,7 +289,7 @@ First verify that all changes are committed to the release branch and the branch
 </span></span><span style="display:flex;"><span>https://github.com/apache/celix/tree/COMMITID/CHANGES.md
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>Source files:
+</span></span><span style="display:flex;"><span>Source files and signed SBOM:
 </span></span><span style="display:flex;"><span>https://dist.apache.org/repos/dist/dev/celix/celix-X.Y.Z/
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>The commit ID to be voted upon:
